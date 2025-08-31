@@ -1,0 +1,347 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stash Logistics</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 900px;
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            min-height: 600px;
+        }
+        
+        .header {
+            background: #1a56db;
+            color: white;
+            padding: 25px;
+            text-align: center;
+        }
+        
+        .logo {
+            font-size: 32px;
+            font-weight: 700;
+            letter-spacing: 1px;
+            margin-bottom: 10px;
+        }
+        
+        .tagline {
+            font-size: 16px;
+            opacity: 0.9;
+        }
+        
+        .main-content {
+            display: flex;
+            flex: 1;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-container {
+            flex: 1;
+            padding: 40px;
+            transition: transform 0.5s ease;
+        }
+        
+        .form-title {
+            color: #1a56db;
+            font-size: 28px;
+            margin-bottom: 30px;
+            text-align: center;
+        }
+        
+        .user-type-selector {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .user-type-btn {
+            padding: 15px 30px;
+            background: #e6efff;
+            border: 2px solid #1a56db;
+            border-radius: 50px;
+            color: #1a56db;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            min-width: 200px;
+            text-align: center;
+        }
+        
+        .user-type-btn:hover {
+            background: #d0deff;
+            transform: translateY(-2px);
+        }
+        
+        .user-type-btn.active {
+            background: #1a56db;
+            color: white;
+            box-shadow: 0 5px 15px rgba(26, 86, 219, 0.3);
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeIn 0.5s forwards;
+        }
+        
+        @keyframes fadeIn {
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4b5563;
+            font-weight: 500;
+        }
+        
+        .form-group input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus {
+            outline: none;
+            border-color: #1a56db;
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.2);
+        }
+        
+        .submit-btn {
+            width: 100%;
+            padding: 16px;
+            background: #1a56db;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s, transform 0.3s;
+            margin-top: 20px;
+        }
+        
+        .submit-btn:hover {
+            background: #164bc1;
+            transform: translateY(-2px);
+        }
+        
+        .switch-form {
+            text-align: center;
+            margin-top: 30px;
+            color: #6b7280;
+        }
+        
+        .switch-form a {
+            color: #1a56db;
+            text-decoration: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: color 0.3s;
+        }
+        
+        .switch-form a:hover {
+            color: #164bc1;
+            text-decoration: underline;
+        }
+        
+        .form-slider {
+            display: flex;
+            width: 200%;
+            transition: transform 0.5s ease;
+        }
+        
+        .signup-section, .login-section {
+            width: 50%;
+            padding: 40px;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .slide-left {
+            transform: translateX(-50%);
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                flex-direction: column;
+                max-width: 100%;
+            }
+            
+            .user-type-btn {
+                min-width: 140px;
+                padding: 12px 20px;
+            }
+            
+            .form-container {
+                padding: 30px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo">STASH LOGISTICS</div>
+            <div class="tagline">Streamlined logistics solutions for the modern world</div>
+        </div>
+        
+        <div class="main-content">
+            <!-- Signup Section -->
+            <div id="signup-container" class="form-container">
+                <h2 class="form-title">Create Your Account</h2>
+                
+                <div class="user-type-selector">
+                    <div class="user-type-btn active" id="user-btn">User</div>
+                    <div class="user-type-btn" id="provider-btn">Logistics Provider</div>
+                </div>
+                
+                <form id="signup-form">
+                    <div class="form-group">
+                        <label for="signup-name">Full Name</label>
+                        <input type="text" id="signup-name" placeholder="Enter your full name" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-email">Email Address</label>
+                        <input type="email" id="signup-email" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="signup-password">Password</label>
+                        <input type="password" id="signup-password" placeholder="Create a strong password" required>
+                    </div>
+                    
+                    <div class="form-group" id="company-field">
+                        <label for="signup-company">Company Name</label>
+                        <input type="text" id="signup-company" placeholder="Enter your company name">
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Create Account</button>
+                </form>
+                
+                <div class="switch-form">
+                    Already have an account? <a id="go-to-login">Login</a>
+                </div>
+            </div>
+            
+            <!-- Login Section -->
+            <div id="login-container" class="form-container hidden">
+                <h2 class="form-title">Login to Your Account</h2>
+                
+                <form id="login-form">
+                    <div class="form-group">
+                        <label for="login-email">Email Address</label>
+                        <input type="email" id="login-email" placeholder="Enter your email" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label for="login-password">Password</label>
+                        <input type="password" id="login-password" placeholder="Enter your password" required>
+                    </div>
+                    
+                    <div class="form-group">
+                        <div style="display: flex; justify-content: space-between; align-items: center;">
+                            <div>
+                                <input type="checkbox" id="remember-me">
+                                <label for="remember-me" style="display: inline;">Remember me</label>
+                            </div>
+                            <a href="#" style="color: #1a56db; text-decoration: none;">Forgot Password?</a>
+                        </div>
+                    </div>
+                    
+                    <button type="submit" class="submit-btn">Login</button>
+                </form>
+                
+                <div class="switch-form">
+                    Don't have an account? <a id="go-to-signup">Sign Up</a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // DOM Elements
+            const userBtn = document.getElementById('user-btn');
+            const providerBtn = document.getElementById('provider-btn');
+            const companyField = document.getElementById('company-field');
+            const signupContainer = document.getElementById('signup-container');
+            const loginContainer = document.getElementById('login-container');
+            const goToLogin = document.getElementById('go-to-login');
+            const goToSignup = document.getElementById('go-to-signup');
+            
+            // Toggle between User and Provider
+            userBtn.addEventListener('click', function() {
+                userBtn.classList.add('active');
+                providerBtn.classList.remove('active');
+                companyField.style.display = 'none';
+            });
+            
+            providerBtn.addEventListener('click', function() {
+                providerBtn.classList.add('active');
+                userBtn.classList.remove('active');
+                companyField.style.display = 'block';
+            });
+            
+            // Toggle between Login and Signup
+            goToLogin.addEventListener('click', function() {
+                signupContainer.classList.add('hidden');
+                loginContainer.classList.remove('hidden');
+            });
+            
+            goToSignup.addEventListener('click', function() {
+                loginContainer.classList.add('hidden');
+                signupContainer.classList.remove('hidden');
+            });
+            
+            // Form submissions
+            document.getElementById('signup-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // In a real application, you would handle form submission here
+                alert('Account created successfully!');
+            });
+            
+            document.getElementById('login-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                // In a real application, you would handle login here
+                alert('Logged in successfully!');
+            });
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,1031 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stash Logistics - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: #f5f9ff;
+            color: #2d3748;
+            min-height: 100vh;
+        }
+        
+        /* Auth Screen */
+        .auth-container {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            background: linear-gradient(135deg, #1a56db 0%, #8b5cf6 100%);
+        }
+        
+        .auth-box {
+            background: white;
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            width: 90%;
+            max-width: 450px;
+            text-align: center;
+        }
+        
+        .auth-logo {
+            font-size: 32px;
+            color: #1a56db;
+            margin-bottom: 20px;
+        }
+        
+        .auth-title {
+            font-size: 24px;
+            color: #1a56db;
+            margin-bottom: 10px;
+        }
+        
+        .auth-subtitle {
+            color: #4b5563;
+            margin-bottom: 30px;
+        }
+        
+        .auth-form .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        
+        .auth-form label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: #4b5563;
+        }
+        
+        .auth-form input {
+            width: 100%;
+            padding: 15px;
+            border: 1px solid #e5e7eb;
+            border-radius: 8px;
+            font-size: 16px;
+        }
+        
+        .auth-btn {
+            background: #1a56db;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            width: 100%;
+            font-size: 16px;
+            margin-top: 10px;
+        }
+        
+        .auth-btn:hover {
+            background: #0e4bb6;
+        }
+        
+        /* Admin Dashboard */
+        .admin-dashboard {
+            display: none;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+        
+        /* Header */
+        .header {
+            background: white;
+            border-radius: 16px;
+            padding: 25px 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 30px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .welcome h1 {
+            font-size: 28px;
+            color: #1a56db;
+            margin-bottom: 8px;
+        }
+        
+        .welcome p {
+            color: #4b5563;
+            font-size: 16px;
+        }
+        
+        .admin-controls {
+            display: flex;
+            gap: 15px;
+        }
+        
+        .admin-btn {
+            background: #e6efff;
+            color: #1a56db;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 8px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .admin-btn:hover {
+            background: #1a56db;
+            color: white;
+        }
+        
+        .user-profile {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .avatar {
+            width: 50px;
+            height: 50px;
+            background: #1a56db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 20px;
+            position: relative;
+        }
+        
+        .admin-badge {
+            position: absolute;
+            bottom: -5px;
+            right: -5px;
+            background: #ef4444;
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            border: 2px solid white;
+        }
+        
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 16px;
+            padding: 25px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            border: 2px solid transparent;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 25px rgba(0, 0, 0, 0.12);
+        }
+        
+        .stat-card.active {
+            border-color: #ff9a3d;
+            background: #f5f9ff;
+        }
+        
+        .stat-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+        
+        .stat-title {
+            color: #4b5563;
+            font-size: 16px;
+            font-weight: 500;
+        }
+        
+        .stat-icon {
+            width: 45px;
+            height: 45px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 18px;
+        }
+        
+        .bg-blue {
+            background: #1a56db;
+        }
+        
+        .bg-orange {
+            background: #ff9a3d;
+        }
+        
+        .bg-green {
+            background: #10b981;
+        }
+        
+        .bg-purple {
+            background: #8b5cf6;
+        }
+        
+        .bg-red {
+            background: #ef4444;
+        }
+        
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a56db;
+            margin-bottom: 8px;
+        }
+        
+        .stat-desc {
+            font-size: 14px;
+            color: #6b7280;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        /* Content Area */
+        .content-area {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            min-height: 400px;
+            margin-bottom: 30px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .content-section {
+            display: none;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .content-section.active {
+            display: block;
+        }
+        
+        .section-title {
+            font-size: 22px;
+            font-weight: 600;
+            color: #1a56db;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        /* Tables */
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+        
+        .data-table th, .data-table td {
+            padding: 15px;
+            text-align: left;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        
+        .data-table th {
+            background: #f9fafb;
+            font-weight: 600;
+            color: #4b5563;
+        }
+        
+        .data-table tr:hover {
+            background: #f9fafb;
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 500;
+        }
+        
+        .status-active {
+            background: #d1fae5;
+            color: #10b981;
+        }
+        
+        .status-pending {
+            background: #fef3cd;
+            color: #f59e0b;
+        }
+        
+        .status-inactive {
+            background: #fef3cd;
+            color: #ef4444;
+        }
+        
+        .action-cell {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .table-btn {
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            cursor: pointer;
+            border: none;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .btn-view {
+            background: #e6efff;
+            color: #1a56db;
+        }
+        
+        .btn-delete {
+            background: #fee2e2;
+            color: #ef4444;
+        }
+        
+        /* Quick Actions */
+        .quick-actions {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+        }
+        
+        .action-btn {
+            background: white;
+            border: 2px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            transition: all 0.3s;
+            cursor: pointer;
+            text-decoration: none;
+            color: inherit;
+        }
+        
+        .action-btn:hover {
+            border-color: #1a56db;
+            transform: translateY(-3px);
+            box-shadow: 0 5px 15px rgba(26, 86, 219, 0.1);
+        }
+        
+        .action-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: #e6efff;
+            color: #1a56db;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+        }
+        
+        .action-name {
+            font-weight: 500;
+            font-size: 16px;
+            color: #4b5563;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .stats-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+            
+            .header {
+                flex-direction: column;
+                text-align: center;
+                gap: 20px;
+            }
+            
+            .admin-controls {
+                justify-content: center;
+            }
+            
+            .user-profile {
+                justify-content: center;
+            }
+            
+            .data-table {
+                display: block;
+                overflow-x: auto;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            .quick-actions {
+                grid-template-columns: 1fr;
+            }
+            
+            .admin-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Authentication Screen -->
+    <div class="auth-container" id="auth-container">
+        <div class="auth-box">
+            <div class="auth-logo">
+                <i class="fas fa-box"></i> Stash Logistics
+            </div>
+            <h2 class="auth-title">Admin Login</h2>
+            <p class="auth-subtitle">Enter your credentials to access the admin dashboard</p>
+            
+            <form class="auth-form" id="login-form">
+                <div class="form-group">
+                    <label for="email">Email Address</label>
+                    <input type="email" id="email" placeholder="Enter your email" required>
+                </div>
+                
+                <div class="form-group">
+                    <label for="password">Password</label>
+                    <input type="password" id="password" placeholder="Enter your password" required>
+                </div>
+                
+                <button type="submit" class="auth-btn">
+                    <i class="fas fa-lock"></i> Login to Dashboard
+                </button>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Admin Dashboard -->
+    <div class="admin-dashboard" id="admin-dashboard">
+        <div class="container">
+            <!-- Header -->
+            <div class="header">
+                <div class="welcome">
+                    <h1>Admin Dashboard</h1>
+                    <p>Welcome back, Administrator. Here's the system overview.</p>
+                </div>
+                
+                <div class="admin-controls">
+                    <button class="admin-btn">
+                        <i class="fas fa-bell"></i> Alerts
+                    </button>
+                    <button class="admin-btn">
+                        <i class="fas fa-cog"></i> Settings
+                    </button>
+                </div>
+                
+                <div class="user-profile">
+                    <div class="avatar">
+                        A
+                        <div class="admin-badge">
+                            <i class="fas fa-shield-alt"></i>
+                        </div>
+                    </div>
+                    <div>
+                        <div style="font-weight: 600;">Administrator</div>
+                        <div style="font-size: 14px; color: #4b5563;">Super Admin</div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Stats Grid -->
+            <div class="stats-grid">
+                <div class="stat-card active" data-target="overview">
+                    <div class="stat-header">
+                        <div class="stat-title">TOTAL USERS</div>
+                        <div class="stat-icon bg-blue">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">1,248</div>
+                    <div class="stat-desc">
+                        <i class="fas fa-arrow-up" style="color: #10b981;"></i>
+                        <span>24 new today</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card" data-target="providers">
+                    <div class="stat-header">
+                        <div class="stat-title">LOGISTICS PROVIDERS</div>
+                        <div class="stat-icon bg-orange">
+                            <i class="fas fa-truck"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">187</div>
+                    <div class="stat-desc">
+                        <i class="fas fa-circle" style="color: #10b981; font-size: 8px;"></i>
+                        <span>32 premium partners</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card" data-target="orders">
+                    <div class="stat-header">
+                        <div class="stat-title">ACTIVE ORDERS</div>
+                        <div class="stat-icon bg-green">
+                            <i class="fas fa-shipping-fast"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">342</div>
+                    <div class="stat-desc">
+                        <i class="fas fa-clock" style="color: #f59e0b;"></i>
+                        <span>57 pending quotes</span>
+                    </div>
+                </div>
+                
+                <div class="stat-card" data-target="revenue">
+                    <div class="stat-header">
+                        <div class="stat-title">REVENUE</div>
+                        <div class="stat-icon bg-purple">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="stat-value">₦4.82M</div>
+                    <div class="stat-desc">
+                        <i class="fas fa-arrow-up" style="color: #10b981;"></i>
+                        <span>12% from last month</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Content Area -->
+            <div class="content-area">
+                <!-- Overview Section -->
+                <div class="content-section active" id="overview-content">
+                    <h2 class="section-title">Recent Activity</h2>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>User</th>
+                                <th>Activity</th>
+                                <th>Time</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Dar Great</td>
+                                <td>Created new shipment order</td>
+                                <td>10:30 AM</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Speedy Logistics</td>
+                                <td>Submitted quote for order #2874</td>
+                                <td>10:15 AM</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>John from LogisticsCo</td>
+                                <td>Updated order status to "In Transit"</td>
+                                <td>09:45 AM</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>New User Registration</td>
+                                <td>Maria Rodriguez signed up</td>
+                                <td>09:30 AM</td>
+                                <td><span class="status-badge status-pending">Verification</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Premium Upgrade</td>
+                                <td>Quick Ship Ltd upgraded to premium</td>
+                                <td>Yesterday</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Providers Section -->
+                <div class="content-section" id="providers-content">
+                    <h2 class="section-title">Logistics Providers</h2>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Provider Name</th>
+                                <th>Services</th>
+                                <th>Rating</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Speedy Logistics</td>
+                                <td>Local, International</td>
+                                <td>4.8 ★</td>
+                                <td><span class="status-badge status-active">Verified</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                    <button class="table-btn btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>LogisticsCo</td>
+                                <td>Local, Regional</td>
+                                <td>4.5 ★</td>
+                                <td><span class="status-badge status-active">Verified</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                    <button class="table-btn btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Quick Ship Ltd</td>
+                                <td>Local</td>
+                                <td>4.2 ★</td>
+                                <td><span class="status-badge status-pending">Pending</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                    <button class="table-btn btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>Global Freight</td>
+                                <td>International</td>
+                                <td>4.9 ★</td>
+                                <td><span class="status-badge status-active">Verified</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                    <button class="table-btn btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>City Movers</td>
+                                <td>Local</td>
+                                <td>3.9 ★</td>
+                                <td><span class="status-badge status-inactive">Suspended</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                    <button class="table-btn btn-delete"><i class="fas fa-trash"></i> Delete</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Orders Section -->
+                <div class="content-section" id="orders-content">
+                    <h2 class="section-title">Order Management</h2>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Order ID</th>
+                                <th>Customer</th>
+                                <th>Provider</th>
+                                <th>Route</th>
+                                <th>Status</th>
+                                <th>Actions</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#2874</td>
+                                <td>Dar Great</td>
+                                <td>Speedy Logistics</td>
+                                <td>Lagos → Abuja</td>
+                                <td><span class="status-badge status-active">In Transit</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#2873</td>
+                                <td>Tech Solutions Ltd.</td>
+                                <td>Global Freight</td>
+                                <td>China → Lagos</td>
+                                <td><span class="status-badge status-pending">Customs</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#2872</td>
+                                <td>Corporate Offices</td>
+                                <td>LogisticsCo</td>
+                                <td>Ikeja → Victoria Island</td>
+                                <td><span class="status-badge status-active">Out for Delivery</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#2871</td>
+                                <td>Maria Rodriguez</td>
+                                <td>Pending</td>
+                                <td>Ikeja → Lekki</td>
+                                <td><span class="status-badge status-pending">Awaiting Quotes</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                            <tr>
+                                <td>#2870</td>
+                                <td>Thomas Wilson</td>
+                                <td>Quick Ship Ltd</td>
+                                <td>Lagos → Dubai</td>
+                                <td><span class="status-badge status-active">Delivered</span></td>
+                                <td class="action-cell">
+                                    <button class="table-btn btn-view"><i class="fas fa-eye"></i> View</button>
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <!-- Revenue Section -->
+                <div class="content-section" id="revenue-content">
+                    <h2 class="section-title">Revenue Reports</h2>
+                    
+                    <table class="data-table">
+                        <thead>
+                            <tr>
+                                <th>Transaction ID</th>
+                                <th>Customer</th>
+                                <th>Service</th>
+                                <th>Amount</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>#TXN-4879</td>
+                                <td>Dar Great</td>
+                                <td>Electronics Delivery</td>
+                                <td>₦28,500</td>
+                                <td>Today</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>#TXN-4878</td>
+                                <td>Tech Solutions Ltd.</td>
+                                <td>Import Documents</td>
+                                <td>₦65,000</td>
+                                <td>Yesterday</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>#TXN-4877</td>
+                                <td>Corporate Offices</td>
+                                <td>Office Supplies</td>
+                                <td>₦15,000</td>
+                                <td>May 15</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>#TXN-4876</td>
+                                <td>Quick Ship Ltd</td>
+                                <td>Premium Membership</td>
+                                <td>₦49,000</td>
+                                <td>May 14</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                            </tr>
+                            <tr>
+                                <td>#TXN-4875</td>
+                                <td>Thomas Wilson</td>
+                                <td>Jewelry Package</td>
+                                <td>₦85,000</td>
+                                <td>May 14</td>
+                                <td><span class="status-badge status-active">Completed</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            
+            <!-- Quick Actions -->
+            <div class="quick-actions">
+                <div class="action-btn">
+                    <div class="action-icon">
+                        <i class="fas fa-user-plus"></i>
+                    </div>
+                    <div class="action-name">Add User</div>
+                </div>
+                
+                <div class="action-btn">
+                    <div class="action-icon">
+                        <i class="fas fa-truck"></i>
+                    </div>
+                    <div class="action-name">Add Provider</div>
+                </div>
+                
+                <div class="action-btn">
+                    <div class="action-icon">
+                        <i class="fas fa-file-invoice"></i>
+                    </div>
+                    <div class="action-name">Generate Report</div>
+                </div>
+                
+                <div class="action-btn">
+                    <div class="action-icon">
+                        <i class="fas fa-cog"></i>
+                    </div>
+                    <div class="action-name">System Settings</div>
+                </div>
+                
+                <div class="action-btn">
+                    <div class="action-icon">
+                        <i class="fas fa-headset"></i>
+                    </div>
+                    <div class="action-name">Support Center</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            // Authentication
+            const authContainer = document.getElementById('auth-container');
+            const adminDashboard = document.getElementById('admin-dashboard');
+            const loginForm = document.getElementById('login-form');
+            
+            // Check if user is already logged in (from localStorage)
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                authContainer.style.display = 'none';
+                adminDashboard.style.display = 'block';
+            } else {
+                authContainer.style.display = 'flex';
+                adminDashboard.style.display = 'none';
+            }
+            
+            // Handle login form submission - accept any credentials
+            loginForm.addEventListener('submit', function(e) {
+                e.preventDefault();
+                
+                // Store login state
+                localStorage.setItem('adminLoggedIn', 'true');
+                
+                // Show admin dashboard
+                authContainer.style.display = 'none';
+                adminDashboard.style.display = 'block';
+                
+                // Initialize dashboard animations
+                animateOnLoad();
+            });
+            
+            // Dashboard functionality
+            const statCards = document.querySelectorAll('.stat-card');
+            const contentSections = document.querySelectorAll('.content-section');
+            
+            // Function to switch content
+            function switchContent(targetId) {
+                // Hide all content sections
+                contentSections.forEach(section => {
+                    section.classList.remove('active');
+                });
+                
+                // Show the target content section
+                const targetSection = document.getElementById(targetId + '-content');
+                if (targetSection) {
+                    targetSection.classList.add('active');
+                }
+                
+                // Update active stat card
+                statCards.forEach(card => {
+                    card.classList.remove('active');
+                });
+                
+                const activeCard = document.querySelector(`[data-target="${targetId}"]`);
+                if (activeCard) {
+                    activeCard.classList.add('active');
+                }
+            }
+            
+            // Add click event listeners to stat cards
+            statCards.forEach(card => {
+                card.addEventListener('click', function() {
+                    const targetId = this.getAttribute('data-target');
+                    switchContent(targetId);
+                });
+            });
+            
+            // Add animations to elements when page loads
+            const animateOnLoad = () => {
+                // Animate stat cards
+                statCards.forEach((card, index) => {
+                    card.style.opacity = '0';
+                    card.style.transform = 'translateY(20px)';
+                    setTimeout(() => {
+                        card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        card.style.opacity = '1';
+                        card.style.transform = 'translateY(0)';
+                    }, 100 + (index * 100));
+                });
+                
+                // Animate content area
+                contentSections.forEach(section => {
+                    if (section.classList.contains('active')) {
+                        section.style.opacity = '0';
+                        setTimeout(() => {
+                            section.style.transition = 'opacity 0.5s ease';
+                            section.style.opacity = '1';
+                        }, 300);
+                    }
+                });
+                
+                // Animate action buttons
+                const actionButtons = document.querySelectorAll('.action-btn');
+                actionButtons.forEach((btn, index) => {
+                    btn.style.opacity = '0';
+                    btn.style.transform = 'scale(0.9)';
+                    setTimeout(() => {
+                        btn.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                        btn.style.opacity = '1';
+                        btn.style.transform = 'scale(1)';
+                    }, 500 + (index * 100));
+                });
+            };
+            
+            // Run animations if already logged in
+            if (localStorage.getItem('adminLoggedIn') === 'true') {
+                animateOnLoad();
+            }
+            
+            // Simulate live updates for demo purposes
+            setInterval(() => {
+                // Randomly update user count
+                const usersValue = document.querySelector('[data-target="overview"] .stat-value');
+                const currentCount = parseInt(usersValue.textContent.replace(',', ''));
+                usersValue.textContent = (currentCount + 1).toLocaleString();
+                
+                // Update timestamp for demo
+                const timeElements = document.querySelectorAll('.data-table td:nth-child(3)');
+                if (timeElements.length > 0) {
+                    timeElements[0].textContent = new Date().toLocaleTimeString([], {hour: '2-digit', minute:'2-digit'});
+                }
+            }, 30000); // Update every 30 seconds
+        });
+    </script>
+</body>
+</html>

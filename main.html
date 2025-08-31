@@ -1,0 +1,908 @@
+ <!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Stash Logistics - Connecting You to Logistics Providers</title>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    :root {
+      --primary: #003366;
+      --secondary: #007BFF;
+      --accent: #00a2ff;
+      --light: #f8f9fc;
+      --dark: #1a1a1a;
+      --text: #444444;
+    }
+
+    body {
+      background-color: #ffffff;
+      color: var(--text);
+      overflow-x: hidden;
+    }
+
+    /* Navbar */
+    nav {
+      width: 100%;
+      padding: 1rem 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #ffffff;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      position: fixed;
+      top: 0;
+      left: 0;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    nav.scrolled {
+      padding: 0.7rem 6%;
+    }
+
+    nav .logo {
+      font-size: 1.8rem;
+      font-weight: bold;
+      color: var(--primary);
+    }
+
+    nav ul {
+      list-style: none;
+      display: flex;
+      gap: 2rem;
+    }
+
+    nav ul li a {
+      text-decoration: none;
+      color: var(--primary);
+      font-weight: 500;
+      transition: 0.3s;
+      position: relative;
+    }
+
+    nav ul li a::after {
+      content: '';
+      position: absolute;
+      bottom: -5px;
+      left: 0;
+      width: 0;
+      height: 2px;
+      background-color: var(--secondary);
+      transition: width 0.3s ease;
+    }
+
+    nav ul li a:hover::after {
+      width: 100%;
+    }
+
+    nav .auth-buttons a {
+      margin-left: 1rem;
+      padding: 0.5rem 1.2rem;
+      border-radius: 5px;
+      text-decoration: none;
+      font-weight: bold;
+      transition: 0.3s;
+    }
+
+    nav .auth-buttons .login {
+      color: var(--primary);
+      border: 1px solid var(--primary);
+    }
+
+    nav .auth-buttons .login:hover {
+      background-color: var(--primary);
+      color: #fff;
+    }
+
+    nav .auth-buttons .signup {
+      background-color: var(--secondary);
+      color: #fff;
+    }
+
+    nav .auth-buttons .signup:hover {
+      background-color: #0056b3;
+    }
+
+    /* Hero Section */
+    .hero {
+      height: 100vh;
+      background: linear-gradient(rgba(0, 38, 77, 0.8), rgba(0, 38, 77, 0.8)), 
+                  url('https://images.unsplash.com/photo-1544620347-c4fd4a3d5957?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80') 
+                  no-repeat center center/cover;
+      display: flex;
+      align-items: center;
+      padding: 0 8%;
+      color: #fff;
+      position: relative;
+    }
+
+    .hero-content {
+      max-width: 650px;
+      opacity: 0;
+      transform: translateY(30px);
+      transition: all 0.8s ease;
+    }
+
+    .hero-content.animate {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .hero-content h4 {
+      font-size: 1rem;
+      font-weight: 500;
+      letter-spacing: 2px;
+      margin-bottom: 1rem;
+      text-transform: uppercase;
+      color: #aad4ff;
+    }
+
+    .hero-content h1 {
+      font-size: 3.2rem;
+      font-weight: bold;
+      margin-bottom: 1rem;
+      line-height: 1.2;
+    }
+
+    .hero-content h1 span {
+      color: var(--accent);
+    }
+
+    .hero-content p {
+      font-size: 1.1rem;
+      margin-bottom: 2rem;
+      color: #e6f2ff;
+    }
+
+    .hero-content .cta {
+      background-color: var(--secondary);
+      color: #fff;
+      padding: 0.9rem 2rem;
+      font-size: 1rem;
+      border-radius: 5px;
+      text-decoration: none;
+      transition: 0.3s;
+      display: inline-block;
+    }
+
+    .hero-content .cta:hover {
+      background-color: #0056b3;
+      transform: translateY(-3px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+
+    /* Section Styling */
+    section {
+      padding: 80px 8%;
+      opacity: 0;
+      transform: translateY(50px);
+      transition: all 0.8s ease;
+    }
+
+    section.animate {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    .section-title {
+      text-align: center;
+      margin-bottom: 50px;
+    }
+
+    .section-title h5 {
+      color: var(--secondary);
+      font-size: 14px;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+
+    .section-title h2 {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--primary);
+    }
+
+    /* About Us Section */
+    .about {
+      display: flex;
+      gap: 40px;
+      align-items: center;
+      background: #fff;
+    }
+
+    .about-image {
+      flex: 1;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+    }
+
+    .about-image img {
+      width: 100%;
+      height: auto;
+      transition: transform 0.5s ease;
+    }
+
+    .about-image:hover img {
+      transform: scale(1.05);
+    }
+
+    .about-content {
+      flex: 1;
+    }
+
+    .about-content p {
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 15px;
+    }
+
+    .features {
+      display: flex;
+      gap: 40px;
+      margin-top: 20px;
+    }
+
+    .feature {
+      flex: 1;
+    }
+
+    .feature h4 {
+      color: var(--secondary);
+      font-size: 18px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .feature p {
+      color: #555;
+      line-height: 1.6;
+    }
+
+    /* Get a Quote Section */
+    .quote-section {
+      display: flex;
+      align-items: stretch;
+      margin: 80px 0;
+      border-radius: 10px;
+      overflow: hidden;
+      box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+    }
+
+    .quote-info {
+      flex: 1;
+      background: var(--light);
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+
+    .quote-info h2 {
+      font-size: 28px;
+      font-weight: 700;
+      margin-bottom: 20px;
+      color: var(--primary);
+    }
+
+    .quote-info p {
+      color: var(--text);
+      line-height: 1.7;
+      margin-bottom: 25px;
+    }
+
+    .stats {
+      display: flex;
+      gap: 40px;
+      flex-wrap: wrap;
+    }
+
+    .stat {
+      text-align: center;
+    }
+
+    .stat h2 {
+      color: var(--secondary);
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 5px;
+    }
+
+    .stat p {
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 0;
+    }
+
+    .quote-form {
+      flex: 1;
+      background: var(--secondary);
+      padding: 60px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      color: #fff;
+    }
+
+    .quote-form form {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+      max-width: 400px;
+      margin: auto;
+      width: 100%;
+    }
+
+    .quote-form input,
+    .quote-form select {
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      outline: none;
+      width: 100%;
+    }
+
+    .quote-form button {
+      padding: 14px;
+      border: none;
+      border-radius: 6px;
+      background: var(--primary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    .quote-form button:hover {
+      background: #002244;
+      transform: translateY(-3px);
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+    }
+
+    /* Services Section */
+    .services {
+      background: var(--light);
+      text-align: center;
+    }
+
+    .services p {
+      color: var(--text);
+      max-width: 850px;
+      margin: 0 auto 20px auto;
+      line-height: 1.8;
+      font-size: 1.1rem;
+    }
+
+    /* FAQ Section */
+    .faq {
+      background: #fff;
+      text-align: center;
+    }
+
+    .faq-container {
+      max-width: 800px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    details {
+      background: var(--light);
+      margin: 10px 0;
+      padding: 15px 20px;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    details:hover {
+      background: #eef2f8;
+    }
+
+    summary {
+      font-weight: 600;
+      color: var(--primary);
+      list-style: none;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    summary::-webkit-details-marker {
+      display: none;
+    }
+
+    summary::after {
+      content: '+';
+      font-size: 1.5rem;
+      color: var(--secondary);
+    }
+
+    details[open] summary::after {
+      content: '-';
+    }
+
+    details p {
+      margin-top: 10px;
+      color: var(--text);
+    }
+
+    /* Testimonials */
+    .testimonials {
+      background: var(--light);
+      text-align: center;
+    }
+
+    .testimonial-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      max-width: 1000px;
+      margin: 0 auto;
+    }
+
+    .testimonial-card {
+      background: #fff;
+      padding: 30px;
+      border-radius: 10px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, 0.05);
+      transition: all 0.3s ease;
+    }
+
+    .testimonial-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
+    }
+
+    .testimonial-card p {
+      color: var(--text);
+      font-style: italic;
+      line-height: 1.6;
+    }
+
+    .testimonial-card strong {
+      display: block;
+      margin-top: 15px;
+      color: var(--primary);
+    }
+
+    /* Partners */
+    .partners {
+      background: #fff;
+      text-align: center;
+    }
+
+    .partner-grid {
+      display: flex;
+      justify-content: center;
+      gap: 50px;
+      flex-wrap: wrap;
+    }
+
+    .partner-grid img {
+      filter: grayscale(100%);
+      transition: all 0.3s ease;
+      height: 60px;
+      width: auto;
+    }
+
+    .partner-grid img:hover {
+      filter: grayscale(0%);
+      transform: scale(1.05);
+    }
+
+    /* Footer */
+    footer {
+      background: var(--primary);
+      color: #ddd;
+      padding: 60px 8% 20px 8%;
+      margin-top: 40px;
+    }
+
+    .footer-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 40px;
+    }
+
+    footer h3 {
+      color: #fff;
+      margin-bottom: 15px;
+    }
+
+    footer a {
+      color: #ddd;
+      text-decoration: none;
+      display: block;
+      margin: 6px 0;
+      transition: all 0.3s ease;
+    }
+
+    footer a:hover {
+      color: #fff;
+      transform: translateX(5px);
+    }
+
+    footer input {
+      padding: 10px;
+      border: none;
+      border-radius: 5px;
+      width: 70%;
+      margin-bottom: 10px;
+    }
+
+    footer button {
+      padding: 10px 15px;
+      border: none;
+      border-radius: 5px;
+      background: var(--secondary);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+
+    footer button:hover {
+      background: #0056b3;
+    }
+
+    .social-icons {
+      display: flex;
+      gap: 15px;
+    }
+
+    .social-icons a {
+      font-size: 20px;
+      color: var(--secondary);
+      margin-right: 10px;
+      transition: all 0.3s ease;
+    }
+
+    .social-icons a:hover {
+      color: #fff;
+      transform: translateY(-3px);
+    }
+
+    .copyright {
+      text-align: center;
+      margin-top: 40px;
+      font-size: 14px;
+    }
+
+    /* Responsive Design */
+    @media (max-width: 992px) {
+      .about,
+      .quote-section {
+        flex-direction: column;
+      }
+      
+      .features {
+        flex-direction: column;
+        gap: 20px;
+      }
+      
+      nav ul {
+        display: none;
+      }
+      
+      .hero-content h1 {
+        font-size: 2.5rem;
+      }
+    }
+
+    /* Animation Classes */
+    .delay-1 {
+      transition-delay: 0.2s;
+    }
+
+    .delay-2 {
+      transition-delay: 0.4s;
+    }
+
+    .delay-3 {
+      transition-delay: 0.6s;
+    }
+  </style>
+</head>
+<body>
+  <!-- Navbar -->
+  <nav id="navbar">
+    <div class="logo">Stash</div>
+    <ul>
+      <li><a href="#about">About</a></li>
+      <li><a href="#quote">Get Quotes</a></li>
+      <li><a href="#services">Services</a></li>
+      <li><a href="#faq">FAQ</a></li>
+      <li><a href="#testimonials">Testimonials</a></li>
+    </ul>
+    <div class="auth-buttons">
+      <a href="#" class="login">Login</a>
+      <a href="#" class="signup">Sign Up</a>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h4>Logistics Simplified</h4>
+      <h1>Stash — <span>Get Connected</span> to Logistics Providers Instantly</h1>
+      <p>Deliver anything, anywhere. Fast, reliable, and seamless logistics solutions at your fingertips.</p>
+      <a href="#quote" class="cta">Get Started</a>
+    </div>
+  </section>
+
+  <!-- About Us Section -->
+  <section id="about" class="about">
+    <div class="about-image">
+      <img src="https://images.unsplash.com/photo-1516321318423-f06f85e504b3?ixlib=rb-4.0.3&ixid=M3wxMjA3fDB8MHxwaG90by1wYWdlfHx8fGVufDB8fHx8fA%3D%3D&auto=format&fit=crop&w=1740&q=80" 
+           alt="Modern warehouse with organized storage">
+    </div>
+    <div class="about-content">
+      <h5 style="color:#007BFF; font-size:14px; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px;">
+        About Us
+      </h5>
+      <h2 style="font-size:28px; font-weight:700; margin-bottom:20px; color:#003366;">
+        Fast, Reliable & Seamless Logistics Solutions
+      </h2>
+      <p>
+        At <strong>Stash Logistics</strong>, we are redefining the way businesses and individuals connect with logistics providers. 
+        Our mission is to make shipping and delivery as simple, transparent, and efficient as possible.
+      </p>
+      <p>
+        With a growing network of trusted logistics partners, we ensure that your goods are transported quickly, safely, and cost-effectively. 
+        From cargo shipping and freight forwarding to last-mile delivery, we are committed to offering flexible solutions 
+        tailored to your specific requirements.
+      </p>
+      <p>
+        Our focus on <strong>technology-driven logistics</strong> means you can track your shipments in real time, get instant quotes, 
+        and enjoy complete visibility across the entire process.
+      </p>
+
+      <div class="features">
+        <div class="feature">
+          <h4><i class="fas fa-globe-americas"></i> Global Coverage</h4>
+          <p>No matter where you are, Stash connects you to a wide network of logistics providers capable of delivering worldwide.</p>
+        </div>
+        <div class="feature">
+          <h4><i class="fas fa-clock"></i> On-Time Delivery</h4>
+          <p>Reliability is at the heart of what we do. We ensure your shipments arrive safely and right on schedule, every time.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Get a Quote Section -->
+  <section id="quote" class="quote-section">
+    <div class="quote-info">
+      <h5 style="color:#007BFF; font-size:14px; letter-spacing:2px; text-transform:uppercase; margin-bottom:10px;">
+        Get a Quote
+      </h5>
+      <h2>Request a Free Logistics Quote</h2>
+      <p>
+        Need a trusted partner to handle your shipping? Stash makes it simple to get connected with the right 
+        logistics provider instantly. Request a quote today and we'll ensure you receive fast, reliable, and 
+        cost-effective solutions for any delivery — anywhere, anytime.
+      </p>
+
+      <div class="stats">
+        <div class="stat">
+          <h2>225+</h2>
+          <p>Skilled Experts</p>
+        </div>
+        <div class="stat">
+          <h2>1050+</h2>
+          <p>Happy Clients</p>
+        </div>
+        <div class="stat">
+          <h2>2500+</h2>
+          <p>Completed Projects</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="quote-form">
+      <form>
+        <input type="text" placeholder="Your Name" required>
+        <input type="email" placeholder="Your Email" required>
+        <select required>
+          <option value="">Select a Service</option>
+          <option>Freight Shipping</option>
+          <option>Cargo Transport</option>
+          <option>Last-Mile Delivery</option>
+          <option>Warehousing Solutions</option>
+        </select>
+        <button type="submit">Get a Quote</button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Our Services Section -->
+  <section id="services" class="services">
+    <div class="section-title">
+      <h5>Our Services</h5>
+      <h2>Connecting You to Smarter Logistics</h2>
+    </div>
+    <p>
+      At <strong>Stash Logistics</strong>, we don't just provide logistics — we give you <em>instant access</em> 
+      to the vehicles, partners, and solutions you need. Our platform is built to connect you with the best 
+      providers in seconds, giving you the freedom to manage deliveries on your own terms.
+    </p>
+    <p>
+      Imagine being able to find <strong>any vehicle type</strong> — from motorcycles for quick city runs to 
+      heavy trucks for bulk cargo — right at your fingertips. With Stash, you get the speed of instant 
+      connections and the reliability of a trusted network.
+    </p>
+    <p>
+      The best part? You set your <strong>preferred rate</strong> and still gain access to top-tier providers. 
+      That means you enjoy affordability without sacrificing quality or reliability. 
+      <br><br>
+      Stash makes logistics smarter, faster, and built around <em>your convenience</em>.
+    </p>
+  </section>
+
+  <!-- FAQ Section -->
+  <section id="faq" class="faq">
+    <div class="section-title">
+      <h5>FAQ</h5>
+      <h2>Frequently Asked Questions</h2>
+    </div>
+
+    <div class="faq-container">
+      <details>
+        <summary>How fast can I get connected?</summary>
+        <p>In just a few seconds, Stash matches you with available vehicles and logistics providers based on your specific requirements.</p>
+      </details>
+      <details>
+        <summary>Do you offer all types of vehicles?</summary>
+        <p>Yes, from motorcycles for small packages to heavy-duty trucks for bulk cargo, we've got you covered with our extensive network.</p>
+      </details>
+      <details>
+        <summary>Can I choose my preferred rate?</summary>
+        <p>Absolutely! You set your rate and we connect you with providers who match it while maintaining quality service standards.</p>
+      </details>
+      <details>
+        <summary>Are services available nationwide?</summary>
+        <p>Yes, we operate across all major cities and towns with expanding coverage to more remote areas.</p>
+      </details>
+      <details>
+        <summary>How do I track my shipment?</summary>
+        <p>Our platform provides real-time tracking with GPS technology, so you can monitor your shipment's progress from pickup to delivery.</p>
+      </details>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section id="testimonials" class="testimonials">
+    <div class="section-title">
+      <h5>Testimonials</h5>
+      <h2>What Our Clients Say</h2>
+    </div>
+
+    <div class="testimonial-grid">
+      <div class="testimonial-card">
+        <p>"Super fast connection! Within seconds I had a truck ready to go. Amazing service! Saved us during a critical delivery deadline."</p>
+        <strong>- Sarah Johnson, Manufacturing Co.</strong>
+      </div>
+      <div class="testimonial-card">
+        <p>"Affordable and reliable. I was able to choose my rate and still get top service. The transparency in pricing is refreshing."</p>
+        <strong>- Daniel Okafor, E-commerce Store</strong>
+      </div>
+      <div class="testimonial-card">
+        <p>"I love how easy it is. Just one click and I got the perfect vehicle for my goods. The tracking feature gives me peace of mind."</p>
+        <strong>- Mary Kinyua, Fashion Retailer</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Partners -->
+  <section id="partners" class="partners">
+    <div class="section-title">
+      <h5>Our Partners</h5>
+      <h2>Trusted By Leading Companies</h2>
+    </div>
+
+    <div class="partner-grid">
+      <img src="https://via.placeholder.com/180x60/003366/ffffff?text=Transport+Co" alt="Transport Partner">
+      <img src="https://via.placeholder.com/180x60/007BFF/ffffff?text=Cargo+Express" alt="Cargo Partner">
+      <img src="https://via.placeholder.com/180x60/003366/ffffff?text=Global+Logistics" alt="Global Logistics">
+      <img src="https://via.placeholder.com/180x60/007BFF/ffffff?text=Quick+Ship" alt="Quick Ship">
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer>
+    <div class="footer-grid">
+      <div>
+        <h3>About Stash</h3>
+        <p>We provide fast, reliable, and affordable logistics solutions at your fingertips.</p>
+      </div>
+      <div>
+        <h3>Quick Links</h3>
+        <a href="#about">About</a>
+        <a href="#services">Services</a>
+        <a href="#quote">Get Quotes</a>
+        <a href="#faq">FAQ</a>
+        <a href="#testimonials">Testimonials</a>
+      </div>
+      <div>
+        <h3>Newsletter</h3>
+        <input type="email" placeholder="Enter your email">
+        <button>Subscribe</button>
+      </div>
+      <div>
+        <h3>Follow Us</h3>
+        <div class="social-icons">
+          <a href="#"><i class="fab fa-linkedin"></i></a>
+          <a href="#"><i class="fab fa-facebook"></i></a>
+          <a href="#"><i class="fab fa-twitter"></i></a>
+          <a href="#"><i class="fab fa-instagram"></i></a>
+        </div>
+      </div>
+    </div>
+    <p class="copyright">© 2025 Stash Logistics. All rights reserved.</p>
+  </footer>
+
+  <script>
+    // Scroll animations with Intersection Observer
+    document.addEventListener('DOMContentLoaded', function() {
+      const sections = document.querySelectorAll('section');
+      const heroContent = document.querySelector('.hero-content');
+      
+      // Animate hero content on load
+      setTimeout(() => {
+        heroContent.classList.add('animate');
+      }, 300);
+      
+      // Set up intersection observer for sections
+      const sectionObserver = new IntersectionObserver((entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('animate');
+          }
+        });
+      }, { threshold: 0.1 });
+      
+      sections.forEach(section => {
+        sectionObserver.observe(section);
+      });
+      
+      // Navbar scroll effect
+      const navbar = document.getElementById('navbar');
+      window.addEventListener('scroll', () => {
+        if (window.scrollY > 50) {
+          navbar.classList.add('scrolled');
+        } else {
+          navbar.classList.remove('scrolled');
+        }
+      });
+      
+      // Smooth scrolling for navigation links
+      document.querySelectorAll('a[href^="#"]').forEach(anchor => {
+        anchor.addEventListener('click', function(e) {
+          e.preventDefault();
+          const targetId = this.getAttribute('href');
+          if (targetId === '#') return;
+          
+          const targetElement = document.querySelector(targetId);
+          if (targetElement) {
+            window.scrollTo({
+              top: targetElement.offsetTop - 80,
+              behavior: 'smooth'
+            });
+          }
+        });
+      });
+    });
+  </script>
+</body>
+</html>

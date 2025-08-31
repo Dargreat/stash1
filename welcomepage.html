@@ -1,0 +1,828 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stash Logistics - Service Selection</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #f6f9fc 0%, #e9f2ff 100%);
+            min-height: 100vh;
+            padding: 20px;
+            color: #2d3748;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 0;
+            margin-bottom: 30px;
+        }
+        
+        .logo {
+            font-size: 28px;
+            font-weight: 700;
+            color: #1a56db;
+            display: flex;
+            align-items: center;
+        }
+        
+        .logo i {
+            margin-right: 10px;
+        }
+        
+        .motto {
+            font-style: italic;
+            color: #ff9a3d;
+            font-weight: 500;
+            margin-top: 5px;
+            font-size: 16px;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 50px;
+            height: 50px;
+            background: #1a56db;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 20px;
+            font-weight: 600;
+        }
+        
+        .welcome-section {
+            background: white;
+            border-radius: 16px;
+            padding: 30px;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            margin-bottom: 40px;
+            text-align: center;
+        }
+        
+        .welcome-title {
+            font-size: 28px;
+            color: #1a56db;
+            margin-bottom: 10px;
+        }
+        
+        .welcome-subtitle {
+            font-size: 18px;
+            color: #4b5563;
+            margin-bottom: 20px;
+        }
+        
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 25px;
+            margin-bottom: 40px;
+        }
+        
+        .service-card {
+            background: white;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+        }
+        
+        .service-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 12px 30px rgba(0, 0, 0, 0.15);
+        }
+        
+        .service-icon {
+            height: 140px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: linear-gradient(135deg, #1a56db 0%, #0d3e9e 100%);
+            color: white;
+            font-size: 50px;
+        }
+        
+        .service-details {
+            padding: 20px;
+            flex-grow: 1;
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .service-name {
+            font-size: 20px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #1a56db;
+        }
+        
+        .service-desc {
+            color: #4b5563;
+            margin-bottom: 20px;
+            flex-grow: 1;
+        }
+        
+        .service-cta {
+            background: #ff9a3d;
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+            text-align: center;
+            display: block;
+            text-decoration: none;
+        }
+        
+        .service-cta:hover {
+            background: #e87d1e;
+        }
+        
+        .selected {
+            outline: 3px solid #ff9a3d;
+            outline-offset: -3px;
+        }
+        
+        footer {
+            text-align: center;
+            padding: 20px;
+            color: #4b5563;
+            margin-top: 40px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        /* Modal Styles */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.7);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            backdrop-filter: blur(5px);
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 16px;
+            width: 90%;
+            max-width: 600px;
+            max-height: 90vh;
+            overflow-y: auto;
+            box-shadow: 0 10px 40px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s ease;
+        }
+        
+        @keyframes modalFadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .modal-header {
+            background: #1a56db;
+            color: white;
+            padding: 20px;
+            border-top-left-radius: 16px;
+            border-top-right-radius: 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-title {
+            font-size: 24px;
+            font-weight: 600;
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            color: white;
+            font-size: 24px;
+            cursor: pointer;
+        }
+        
+        .modal-body {
+            padding: 30px;
+        }
+        
+        .form-step {
+            display: none;
+        }
+        
+        .form-step.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+            to {
+                opacity: 1;
+            }
+        }
+        
+        .form-group {
+            margin-bottom: 25px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #4b5563;
+            font-weight: 500;
+        }
+        
+        .form-group input, .form-group select, .form-group textarea {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #d1d5db;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+            outline: none;
+            border-color: #1a56db;
+            box-shadow: 0 0 0 3px rgba(26, 86, 219, 0.2);
+        }
+        
+        .checkbox-group {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+        
+        .checkbox-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .checkbox-item input {
+            width: auto;
+        }
+        
+        .file-upload {
+            border: 2px dashed #d1d5db;
+            border-radius: 10px;
+            padding: 30px;
+            text-align: center;
+            cursor: pointer;
+            transition: border-color 0.3s;
+            margin-top: 15px;
+        }
+        
+        .file-upload:hover {
+            border-color: #1a56db;
+        }
+        
+        .file-upload i {
+            font-size: 40px;
+            color: #1a56db;
+            margin-bottom: 15px;
+        }
+        
+        .form-navigation {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        .form-btn {
+            padding: 14px 30px;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .btn-prev {
+            background: #e5e7eb;
+            color: #4b5563;
+        }
+        
+        .btn-prev:hover {
+            background: #d1d5db;
+        }
+        
+        .btn-next {
+            background: #1a56db;
+            color: white;
+        }
+        
+        .btn-next:hover {
+            background: #164bc1;
+        }
+        
+        .btn-submit {
+            background: #ff9a3d;
+            color: white;
+        }
+        
+        .btn-submit:hover {
+            background: #e87d1e;
+        }
+        
+        .progress-bar {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 30px;
+            position: relative;
+        }
+        
+        .progress-bar::before {
+            content: '';
+            position: absolute;
+            top: 15px;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: #e5e7eb;
+            z-index: 1;
+        }
+        
+        .progress-step {
+            width: 34px;
+            height: 34px;
+            border-radius: 50%;
+            background: #e5e7eb;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #4b5563;
+            position: relative;
+            z-index: 2;
+        }
+        
+        .progress-step.active {
+            background: #1a56db;
+            color: white;
+        }
+        
+        .progress-step.completed {
+            background: #10b981;
+            color: white;
+        }
+        
+        .success-message {
+            text-align: center;
+            padding: 40px 20px;
+        }
+        
+        .success-icon {
+            font-size: 60px;
+            color: #10b981;
+            margin-bottom: 20px;
+        }
+        
+        @media (max-width: 768px) {
+            .services-grid {
+                grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+            }
+            
+            .welcome-title {
+                font-size: 24px;
+            }
+            
+            .welcome-subtitle {
+                font-size: 16px;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .services-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            header {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+            }
+            
+            .user-info {
+                justify-content: center;
+            }
+            
+            .checkbox-group {
+                grid-template-columns: 1fr;
+            }
+            
+            .form-navigation {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .form-btn {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div>
+                <div class="logo">
+                    <i class="fas fa-shipping-fast"></i>
+                    <span>STASH LOGISTICS</span>
+                </div>
+                <div class="motto">Deliver anything, anywhere!</div>
+            </div>
+            <div class="user-info">
+                <div class="user-avatar">D</div>
+                <div>
+                    <div>Welcome back,</div>
+                    <div style="font-weight: 600;">Dar Great</div>
+                </div>
+            </div>
+        </header>
+        
+        <section class="welcome-section">
+            <h1 class="welcome-title">Hello, Dar Great! 👋</h1>
+            <p class="welcome-subtitle">Which of our logistics services are you using today?</p>
+        </section>
+        
+        <div class="services-grid">
+            <!-- Vehicle 1 -->
+            <div class="service-card" onclick="openModal('Delivery Trucks')">
+                <div class="service-icon">
+                    <i class="fas fa-truck"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Delivery Trucks</h3>
+                    <p class="service-desc">Fast and reliable freight transportation with our modern truck fleet.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 2 -->
+            <div class="service-card" onclick="openModal('Cargo Ships')">
+                <div class="service-icon">
+                    <i class="fas fa-ship"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Cargo Ships</h3>
+                    <p class="service-desc">International shipping with container and bulk cargo options.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 3 -->
+            <div class="service-card" onclick="openModal('Air Freight')">
+                <div class="service-icon">
+                    <i class="fas fa-plane"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Air Freight</h3>
+                    <p class="service-desc">Express air shipping for time-sensitive deliveries worldwide.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 4 -->
+            <div class="service-card" onclick="openModal('Heavy Equipment')">
+                <div class="service-icon">
+                    <i class="fas fa-truck-loading"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Heavy Equipment</h3>
+                    <p class="service-desc">Specialized transport for construction and industrial machinery.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 5 -->
+            <div class="service-card" onclick="openModal('Tanker Services')">
+                <div class="service-icon">
+                    <i class="fas fa-gas-pump"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Tanker Services</h3>
+                    <p class="service-desc">Safe liquid transport including fuel, chemicals, and food-grade products.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 6 -->
+            <div class="service-card" onclick="openModal('Trailer Services')">
+                <div class="service-icon">
+                    <i class="fas fa-trailer"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Trailer Services</h3>
+                    <p class="service-desc">Versatile trailer options for various cargo types and volumes.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 7 -->
+            <div class="service-card" onclick="openModal('Last-Mile Delivery')">
+                <div class="service-icon">
+                    <i class="fas fa-bicycle"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Last-Mile Delivery</h3>
+                    <p class="service-desc">Bicycle and scooter delivery for urban areas and final destination logistics.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+            
+            <!-- Vehicle 8 -->
+            <div class="service-card" onclick="openModal('Storage Solutions')">
+                <div class="service-icon">
+                    <i class="fas fa-warehouse"></i>
+                </div>
+                <div class="service-details">
+                    <h3 class="service-name">Storage Solutions</h3>
+                    <p class="service-desc">Secure warehousing with climate control and inventory management.</p>
+                    <div class="service-cta">Select Service</div>
+                </div>
+            </div>
+        </div>
+        
+        <footer>
+            <p>© 2023 Stash Logistics. All rights reserved.</p>
+            <p>Simplifying your supply chain with innovative logistics solutions</p>
+        </footer>
+    </div>
+
+    <!-- Modal -->
+    <div class="modal" id="serviceModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 class="modal-title" id="modalServiceName">Service Request</h2>
+                <button class="close-modal" onclick="closeModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <div class="progress-bar">
+                    <div class="progress-step active" id="step1">1</div>
+                    <div class="progress-step" id="step2">2</div>
+                    <div class="progress-step" id="step3">3</div>
+                    <div class="progress-step" id="step4">4</div>
+                </div>
+                
+                <form id="serviceForm">
+                    <!-- Step 1: Item Type -->
+                    <div class="form-step active" id="step1-form">
+                        <h3>What would you like to ship?</h3>
+                        <p>Select all that apply</p>
+                        <div class="checkbox-group">
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="documents"> Documents
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="food"> Food
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="furniture"> Furniture
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="electronics"> Electronics
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="clothing"> Clothing
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="machinery"> Machinery
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="vehicles"> Vehicles
+                            </label>
+                            <label class="checkbox-item">
+                                <input type="checkbox" name="item-type" value="other"> Other
+                            </label>
+                        </div>
+                        <div class="form-navigation">
+                            <div></div> <!-- Empty div for spacing -->
+                            <button type="button" class="form-btn btn-next" onclick="nextStep(1)">Next</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: File Upload -->
+                    <div class="form-step" id="step2-form">
+                        <h3>Upload photos (optional)</h3>
+                        <p>This helps us provide more accurate pricing</p>
+                        <div class="file-upload" onclick="document.getElementById('fileInput').click()">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            <p>Click to upload or drag and drop</p>
+                            <p>PNG, JPG up to 10MB</p>
+                            <input type="file" id="fileInput" style="display: none;" multiple>
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="form-btn btn-prev" onclick="prevStep(2)">Previous</button>
+                            <button type="button" class="form-btn btn-next" onclick="nextStep(2)">Next</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 3: Dimensions -->
+                    <div class="form-step" id="step3-form">
+                        <h3>Item details</h3>
+                        <p>Approximate dimensions are fine</p>
+                        <div class="form-group">
+                            <label for="weight">Weight (kg)</label>
+                            <input type="number" id="weight" placeholder="Enter approximate weight">
+                        </div>
+                        <div class="form-group">
+                            <label for="dimensions">Dimensions (L x W x H in cm)</label>
+                            <input type="text" id="dimensions" placeholder="e.g., 30 x 20 x 15">
+                        </div>
+                        <div class="form-group">
+                            <label for="value">Estimated value ($)</label>
+                            <input type="number" id="value" placeholder="For insurance purposes">
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="form-btn btn-prev" onclick="prevStep(3)">Previous</button>
+                            <button type="button" class="form-btn btn-next" onclick="nextStep(3)">Next</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 4: Location & Date -->
+                    <div class="form-step" id="step4-form">
+                        <h3>Delivery details</h3>
+                        <div class="form-group">
+                            <label for="pickup">Pickup Location</label>
+                            <input type="text" id="pickup" placeholder="Enter pickup address">
+                        </div>
+                        <div class="form-group">
+                            <label for="delivery">Delivery Location</label>
+                            <input type="text" id="delivery" placeholder="Enter delivery address">
+                        </div>
+                        <div class="form-group">
+                            <label for="date">Preferred Delivery Date</label>
+                            <input type="date" id="date">
+                        </div>
+                        <div class="form-navigation">
+                            <button type="button" class="form-btn btn-prev" onclick="prevStep(4)">Previous</button>
+                            <button type="button" class="form-btn btn-submit" onclick="submitForm()">Submit Request</button>
+                        </div>
+                    </div>
+                    
+                    <!-- Success Message -->
+                    <div class="form-step" id="success-form">
+                        <div class="success-message">
+                            <div class="success-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <h3>Congratulations!</h3>
+                            <p>Your request has been submitted successfully.</p>
+                            <p>Hang tight - different logistics providers will start sending you quotes soon.</p>
+                            <p>It usually doesn't take long.</p>
+                            <button type="button" class="form-btn btn-submit" style="margin-top: 20px;" onclick="closeModal()">Done</button>
+                        </div>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentStep = 1;
+        const totalSteps = 4;
+        let selectedService = '';
+        
+        function openModal(serviceName) {
+            selectedService = serviceName;
+            document.getElementById('modalServiceName').textContent = serviceName + ' Request';
+            document.getElementById('serviceModal').style.display = 'flex';
+            resetForm();
+        }
+        
+        function closeModal() {
+            document.getElementById('serviceModal').style.display = 'none';
+        }
+        
+        function nextStep(step) {
+            if (step < totalSteps) {
+                document.getElementById('step' + step + '-form').classList.remove('active');
+                document.getElementById('step' + (step + 1) + '-form').classList.add('active');
+                
+                document.getElementById('step' + step).classList.remove('active');
+                document.getElementById('step' + step).classList.add('completed');
+                document.getElementById('step' + (step + 1)).classList.add('active');
+                
+                currentStep = step + 1;
+            }
+        }
+        
+        function prevStep(step) {
+            if (step > 1) {
+                document.getElementById('step' + step + '-form').classList.remove('active');
+                document.getElementById('step' + (step - 1) + '-form').classList.add('active');
+                
+                document.getElementById('step' + step).classList.remove('active');
+                document.getElementById('step' + (step - 1)).classList.add('active');
+                document.getElementById('step' + (step - 1)).classList.remove('completed');
+                
+                currentStep = step - 1;
+            }
+        }
+        
+        function submitForm() {
+            // Show success message
+            document.getElementById('step4-form').classList.remove('active');
+            document.getElementById('success-form').classList.add('active');
+            
+            // Mark all steps as completed
+            for (let i = 1; i <= totalSteps; i++) {
+                document.getElementById('step' + i).classList.add('completed');
+            }
+        }
+        
+        function resetForm() {
+            // Reset to first step
+            currentStep = 1;
+            
+            // Hide all form steps
+            const formSteps = document.querySelectorAll('.form-step');
+            formSteps.forEach(step => step.classList.remove('active'));
+            
+            // Show first step
+            document.getElementById('step1-form').classList.add('active');
+            
+            // Reset progress bar
+            const progressSteps = document.querySelectorAll('.progress-step');
+            progressSteps.forEach((step, index) => {
+                step.classList.remove('active', 'completed');
+                if (index === 0) {
+                    step.classList.add('active');
+                }
+            });
+            
+            // Hide success message
+            document.getElementById('success-form').classList.remove('active');
+        }
+        
+        // Close modal if clicked outside of modal content
+        window.onclick = function(event) {
+            const modal = document.getElementById('serviceModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        };
+        
+        // Add animation to cards when page loads
+        document.addEventListener('DOMContentLoaded', () => {
+            const cards = document.querySelectorAll('.service-card');
+            cards.forEach((card, index) => {
+                card.style.opacity = '0';
+                card.style.transform = 'translateY(20px)';
+                setTimeout(() => {
+                    card.style.transition = 'opacity 0.5s ease, transform 0.5s ease';
+                    card.style.opacity = '1';
+                    card.style.transform = 'translateY(0)';
+                }, 100 + (index * 100));
+            });
+        });
+    </script>
+</body>
+</html>
